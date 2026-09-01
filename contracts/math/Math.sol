@@ -87,7 +87,7 @@ library Math {
     /// @dev Reverts with ExpUpperBoundError when x >= EXP_UPPER_BOUND (135e18);
     ///      returns 0 when x <= EXP_LOWER_BOUND (~-41.446e18).
     ///      Max relative error: < 3e-14 for any y >= 1e18.
-    ///      Max absolute error: < 1e-15 for any y < 1e18.
+    ///      Max absolute error: < 3e-16 for any y < 1e18.
     /// @param x Signed input in 18-decimal fixed-point format.
     /// @return y Result e^x in 18-decimal fixed-point format.
     function exp(int256 x) internal pure returns (uint256 y) {
