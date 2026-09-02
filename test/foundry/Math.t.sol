@@ -37,6 +37,17 @@ contract MathPropertyTest is Test {
     uint256 private constant REL_1e_11 = 1e7;   // 1e-11 relative
     uint256 private constant REL_1e_12 = 1e6;   // 1e-12 relative
 
+    // Half-width, in wei, of the neighbourhood swept on each side of a range-reduction seam.
+    //
+    // A half-width of 1 is provably sufficient: exp() cannot step down *within* a k-block
+    // (see the proof on test_MONO_expAtReductionSeams), so any inversion has to sit exactly
+    // on the pair straddling the transition — (k·ln2 - 1, k·ln2) going up, and
+    // (-k·ln2, -k·ln2 + 1) coming down. 4 is deliberate redundancy: it costs ~2700 extra
+    // comparisons and nothing else, and it guards the one thing the proof cannot check —
+    // that the seam is where this file says it is. With a half-width of 1, an off-by-one in
+    // the seam formula would straddle no transition at all and the sweep would pass vacuously.
+    int256 private constant SEAM_WINDOW = 4;
+
     // ====================================================================
     // Round-trip properties — f(g(x)) ≈ x within tolerance
     // ====================================================================
@@ -132,6 +143,72 @@ contract MathPropertyTest is Test {
         uint256 eA = Math.exp(a);
         uint256 eB = Math.exp(b);
         assertLe(eA, eB, "exp not monotone non-decreasing");
+    }
+
+    /// exp() is monotone across every range-reduction seam — the only points where it can break.
+    ///
+    /// The fuzz test above draws random pairs from a ~171e18-wide domain, so its odds of landing
+    /// within a few wei of a seam are effectively nil. Yet the seams are the whole risk surface:
+    ///
+    ///   - The Padé[3/3] approximant is provably strictly increasing. With N(x) = x³+12x²+60x+120
+    ///     the approximant is N(x)/N(-x), and its derivative numerator collapses to
+    ///     24·(x⁴ - 30x² + 600). Substituting u = x² gives u² - 30u + 600, discriminant
+    ///     900 - 2400 = -1500 < 0 — no real roots, positive leading coefficient, so the numerator
+    ///     is positive everywhere and the denominator is a square. Its only pole sits at x ≈ 4.644,
+    ///     while the reduced argument lives in [0, ln(2)/64] ≈ [0, 0.0108].
+    ///   - Every later step is non-decreasing: truncating div, the six squarings, the final shift.
+    ///
+    /// What is NOT guaranteed is the hand-off at x = k·ln(2), where k increments while r drops
+    /// from ~ln(2) back to 0. In exact arithmetic the two sides are equal by construction; in wei
+    /// they differ by a few ULP, and nothing forces the difference onto the safe side. Both branches
+    /// are swept because the negative one reciprocates (1/expPositive(|x|)), which flips the sign of
+    /// a seam blip — a seam that is safe going up is not thereby safe going down.
+    ///
+    /// k spans 0..194 positive (195·ln(2) > 135e18, the upper bound) and 1..59 negative
+    /// (60·ln(2) exceeds |EXP_LOWER_BOUND|). k = 0 covers x = 0, where the two branches meet.
+    function test_MONO_expAtReductionSeams() public pure {
+        for (uint256 k = 0; k <= 194; ++k) {
+            _assertExpMonotoneAround(int256(k * Math.LN_2));
+        }
+        for (uint256 k = 1; k <= 59; ++k) {
+            _assertExpMonotoneAround(-int256(k * Math.LN_2));
+        }
+    }
+
+    /// expPositive() runs its own copy of the same two-stage reduction, so it carries the same
+    /// seam risk and gets its own sweep. (expm1 needs none: it is int256(exp(x)) - 1e18, a strictly
+    /// increasing shift of exp, so it inherits monotonicity exactly.)
+    function test_MONO_expPositiveAtReductionSeams() public pure {
+        uint256 upper = uint256(Math.EXP_UPPER_BOUND);
+        for (uint256 k = 0; k <= 194; ++k) {
+            uint256 seam = k * Math.LN_2;
+            uint256 lo = seam > uint256(SEAM_WINDOW) ? seam - uint256(SEAM_WINDOW) : 0;
+            uint256 hi = seam + uint256(SEAM_WINDOW);
+            if (hi >= upper) hi = upper - 1;
+
+            uint256 prev = Math.expPositive(lo);
+            for (uint256 x = lo + 1; x <= hi; ++x) {
+                uint256 cur = Math.expPositive(x);
+                assertGe(cur, prev, "expPositive not monotone at reduction seam");
+                prev = cur;
+            }
+        }
+    }
+
+    /// Sweeps every wei in [seam - SEAM_WINDOW, seam + SEAM_WINDOW], clamped to exp()'s
+    /// operational domain, and asserts the result never steps down.
+    function _assertExpMonotoneAround(int256 seam) private pure {
+        int256 lo = seam - SEAM_WINDOW;
+        int256 hi = seam + SEAM_WINDOW;
+        if (lo <= Math.EXP_LOWER_BOUND) lo = Math.EXP_LOWER_BOUND + 1;
+        if (hi >= Math.EXP_UPPER_BOUND) hi = Math.EXP_UPPER_BOUND - 1;
+
+        uint256 prev = Math.exp(lo);
+        for (int256 x = lo + 1; x <= hi; ++x) {
+            uint256 cur = Math.exp(x);
+            assertGe(cur, prev, "exp not monotone at reduction seam");
+            prev = cur;
+        }
     }
 
     /// x < y ⟹ ln(x) ≤ ln(y) for x, y > 0.

@@ -281,6 +281,64 @@ describe("Math", function () {
       });
     });
 
+    // NOTE: unlike every other block in this file, these tests compare raw BigInt wei.
+    // The usual `.toString() / 1e18` lands in float64, which cannot see a 1-wei step —
+    // and a 1-wei step down is exactly the failure being tested for.
+    //
+    // The exhaustive seam sweep lives in test/foundry/Math.t.sol
+    // (test_MONO_expAtReductionSeams); these pin the handful of points that are
+    // structurally interesting on the negative branch, where the reciprocal flips the
+    // sign of a seam blip and so has a different failure condition than the positive one.
+    describe("monotonicity", function () {
+      const LN_2 = 693147180559945309n;
+      const LOWEST = -41446531673892822312n;  // last input that does not return 0
+
+      it("exp is continuous where the two branches meet", async function () {
+        const { deFiMath } = await loadFixture(deploy);
+
+        // x = -1 wei takes the negative path: k = 0, r >> 6 = 0, the Padé returns exactly
+        // 1e18, the squarings preserve it, and div(1e36, 1e18) = 1e18. x = 0 takes the
+        // positive path to the same value. The two code paths must agree here.
+        assert.equal(await deFiMath.exp(-1n), 10n ** 18n);
+        assert.equal(await deFiMath.exp(0n), 10n ** 18n);
+        assert.equal(await deFiMath.exp(1n), 10n ** 18n);
+      });
+
+      it("exp does not step down across the first negative seams", async function () {
+        const { deFiMath } = await loadFixture(deploy);
+
+        for (let k = 1n; k <= 8n; k++) {
+          const seam = -(k * LN_2);
+          let prev = await deFiMath.exp(seam - 4n);
+          for (let x = seam - 3n; x <= seam + 4n; x++) {
+            const cur = await deFiMath.exp(x);
+            assert.ok(cur >= prev, `exp(${x}) = ${cur} < exp(${x - 1n}) = ${prev}`);
+            prev = cur;
+          }
+        }
+      });
+
+      it("exp does not step down in the single-wei tail above the cutoff", async function () {
+        const { deFiMath } = await loadFixture(deploy);
+
+        // Down here the result is one or two wei, so truncation produces long flat runs and
+        // a 1-wei inversion would be a 100% relative error.
+        let prev = await deFiMath.exp(LOWEST);
+        for (let x = LOWEST + 1n; x <= LOWEST + 64n; x++) {
+          const cur = await deFiMath.exp(x);
+          assert.ok(cur >= prev, `exp(${x}) = ${cur} < exp(${x - 1n}) = ${prev}`);
+          prev = cur;
+        }
+      });
+
+      it("exp steps down only once, to zero, at the cutoff", async function () {
+        const { deFiMath } = await loadFixture(deploy);
+
+        assert.equal(await deFiMath.exp(LOWEST), 1n);
+        assert.equal(await deFiMath.exp(LOWEST - 1n), 0n);
+      });
+    });
+
     describe("random", function () {
       it("matches Math.exp on 500 random positive inputs", async function () {
         const { deFiMath } = await loadFixture(deploy);
