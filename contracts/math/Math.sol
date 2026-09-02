@@ -86,8 +86,8 @@ library Math {
     /// @notice Computes the natural exponential of x in 18-decimal fixed-point.
     /// @dev Reverts with ExpUpperBoundError when x >= EXP_UPPER_BOUND (135e18);
     ///      returns 0 when x <= EXP_LOWER_BOUND (~-41.446e18).
-    ///      Max relative error: < 3e-14 for any y >= 1e18.
-    ///      Max absolute error: < 3e-16 for any y < 1e18.
+    ///      Max relative error: < 2.2e-14 for any y >= 1e18.
+    ///      Max absolute error: < 3.0e-16 for any y < 1e18.
     /// @param x Signed input in 18-decimal fixed-point format.
     /// @return y Result e^x in 18-decimal fixed-point format.
     function exp(int256 x) internal pure returns (uint256 y) {
@@ -799,7 +799,7 @@ library Math {
 
     /// @notice Computes the natural exponential of x in 18-decimal fixed-point (positive input only).
     /// @dev Internal fast path — does NOT validate input; caller must guarantee x < EXP_UPPER_BOUND (135e18).
-    ///      Max relative error: < 3e-14 for any y >= 1e18.
+    ///      Max relative error: < 2.2e-14 for any y >= 1e18.
     /// @param x Unsigned input in 18-decimal fixed-point format.
     /// @return y Result e^x in 18-decimal fixed-point format.
     function expPositive(uint256 x) internal pure returns (uint256 y) {
