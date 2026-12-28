@@ -4,7 +4,7 @@ require("solidity-coverage");
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: {
-    version: "0.8.36",
+    version: "0.8.39",
     settings: {
       evmVersion: "osaka",
       viaIR: true,

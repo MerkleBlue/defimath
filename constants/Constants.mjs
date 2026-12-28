@@ -86,8 +86,8 @@ export const AVG_GAS_VEGA             = 1373;
 
 export const MAX_REL_ERROR_IV         = 1.0e-6;    // when recovered vol ≥ 1 — round-trip, Newton-Raphson convergence target
 export const MAX_ABS_ERROR_IV         = 2e-6;      // when recovered vol < 1
-export const AVG_GAS_IV_CALL          = 11668;
-export const AVG_GAS_IV_PUT           = 11743;
+export const AVG_GAS_IV_CALL          = 11564;
+export const AVG_GAS_IV_PUT           = 11625;
 
 // ── Binary (cash-or-nothing, unit-payout) ────────────────────────────────────────────────
 // Abs-only, no relative metric: nothing here reaches the |result| ≥ 1 regime. Price is a
@@ -144,8 +144,8 @@ export const AVG_GAS_B76_VEGA           = 1659;
 
 export const MAX_REL_ERROR_B76_IV       = 1.0e-6;
 export const MAX_ABS_ERROR_B76_IV       = 2e-6;
-export const AVG_GAS_B76_IV_CALL        = 11760;
-export const AVG_GAS_B76_IV_PUT         = 11802;
+export const AVG_GAS_B76_IV_CALL        = 11663;
+export const AVG_GAS_B76_IV_PUT         = 11705;
 
 // ── Rates ────────────────────────────────────────────────────────────────────────────────
 export const MAX_REL_ERROR_COMPOUND   = 5.4e-14;   // inherits exp's relative error

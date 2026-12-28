@@ -27,7 +27,7 @@ Every function is benchmarked against existing on-chain implementations. A repre
 | :------- | -------: | --------: | -------: |
 | `call` | **2,582** | 13,360 (Derivexyz) | **5.2×** |
 | `put`  | **2,592** | 13,363 (Derivexyz) | **5.2×** |
-| `call` | **1,913** | 16,218 (Haptic)    | **8.5×** |
+| `call` | **1,913** | 16,212 (Haptic)    | **8.5×** |
 | `delta`           | **1,661** | 8,621 (Derivexyz)  | **5.2×** |
 | `vega`            | **1,373** | 7,490 (Derivexyz)  | **5.5×** |
 | `ln`              | **390**   | 518 (Solady)       | 1.3× |
@@ -123,7 +123,7 @@ All values use 18-decimal fixed-point (`1e18 = 1.0`). Time is in seconds. See mo
 | `gamma`             | 1,433           | 3.2e-15 |   5e-12 | Second derivative w.r.t. spot |
 | `theta`             | 3,101           | 1.9e-12 |   5e-12 | Time decay (per day) |
 | `vega`              | 1,373           |   4e-13 |   5e-12 | Sensitivity to volatility |
-| `impliedVolatility` | 11,668 / 11,743 |    2e-6 |  1.0e-6 | IV via Newton-Raphson (call / put) |
+| `impliedVolatility` | 11,564 / 11,625 |    2e-6 |  1.0e-6 | IV via Newton-Raphson (call / put) |
 
 **Black-76** (`Black76.sol`) — European options on a future:
 
@@ -135,7 +135,7 @@ All values use 18-decimal fixed-point (`1e18 = 1.0`). Time is in seconds. See mo
 | `gamma`             | 1,704           | 3.2e-15 |   5e-12 | Second derivative w.r.t. future |
 | `theta`             | 3,255           | 1.9e-12 |   5e-12 | Time decay (per day) |
 | `vega`              | 1,659           |   4e-13 |   5e-12 | Sensitivity to volatility |
-| `impliedVolatility` | 11,760 / 11,802 |    2e-6 |  1.0e-6 | IV via Newton-Raphson (call / put) |
+| `impliedVolatility` | 11,663 / 11,705 |    2e-6 |  1.0e-6 | IV via Newton-Raphson (call / put) |
 
 **Binary options** (`BinaryOptions.sol`) — cash-or-nothing, unit payout:
 

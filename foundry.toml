@@ -6,7 +6,7 @@ libs = ["lib"]
 test = "test/foundry"
 
 # Match Hardhat's compiler config exactly (see hardhat.config.js)
-solc_version = "0.8.36"
+solc_version = "0.8.39"
 evm_version = "osaka"
 via_ir = true
 optimizer = true

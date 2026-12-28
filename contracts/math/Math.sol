@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.31;
+pragma solidity >=0.8.31 <0.10.0;
 
 /// @title Math: High-precision Math Library for Solidity
 /// @author DeFiMath (https://defimath.com)
