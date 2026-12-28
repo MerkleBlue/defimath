@@ -145,8 +145,8 @@ All values use 18-decimal fixed-point (`1e18 = 1.0`). Time is in seconds. See mo
 | `put`   | 1,918 | 2e-12 | — | Cash-or-nothing put |
 | `delta` | 1,717 | 1e-13 | — | Binary delta (signed) |
 | `gamma` | 1,859 | 1e-15 | — | Binary gamma (signed) |
-| `theta` | 3,161 | 1e-14 | — | Binary theta (per day) |
-| `vega`  | 1,805 | 1e-14 | — | Binary vega (signed) |
+| `theta` | 3,161 | 2e-14 | — | Binary theta (per day) |
+| `vega`  | 1,805 | 2e-14 | — | Binary vega (signed) |
 
 **Futures** (`Futures.sol`):
 

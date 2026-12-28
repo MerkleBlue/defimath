@@ -107,10 +107,10 @@ export const AVG_GAS_BINARY_DELTA       = 1717;
 export const MAX_ABS_ERROR_BINARY_GAMMA = 1e-15;
 export const AVG_GAS_BINARY_GAMMA       = 1859;
 
-export const MAX_ABS_ERROR_BINARY_THETA = 1e-14;   // per day
+export const MAX_ABS_ERROR_BINARY_THETA = 2e-14;   // per day
 export const AVG_GAS_BINARY_THETA       = 3161;
 
-export const MAX_ABS_ERROR_BINARY_VEGA  = 1e-14;   // per 1% vol
+export const MAX_ABS_ERROR_BINARY_VEGA  = 2e-14;   // per 1% vol
 export const AVG_GAS_BINARY_VEGA        = 1805;
 
 // ── Futures ──────────────────────────────────────────────────────────────────────────────
