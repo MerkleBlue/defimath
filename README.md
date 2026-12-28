@@ -6,7 +6,7 @@
 ![Tests](https://github.com/MerkleBlue/defimath/actions/workflows/test.yml/badge.svg)
 [![npm version](https://img.shields.io/npm/v/defimath-lib.svg)](https://www.npmjs.com/package/defimath-lib)
 [![npm downloads](https://img.shields.io/npm/dm/defimath-lib.svg)](https://www.npmjs.com/package/defimath-lib)
-[![Solidity](https://img.shields.io/badge/Solidity-%5E0.8.31-blue.svg)](https://soliditylang.org)
+[![Solidity](https://img.shields.io/badge/Solidity-%3E%3D0.8.31%20%7C%7C%200.9.x-blue.svg)](https://soliditylang.org)
 
 > Gas-optimized Solidity library for DeFi math. Black-Scholes option pricing at **2,582 gas**, with a broad set of primitives across math, interest rates, statistics, and derivatives.
 
@@ -60,13 +60,13 @@ defimath-lib/=lib/defimath-lib/
 
 The `defimath-lib=` install alias plus this remapping make the same `import "defimath-lib/contracts/derivatives/BlackScholes.sol"` line work under both Foundry and Hardhat. Without the remapping, Foundry auto-detects `contracts/` as the src directory and produces `defimath-lib/=lib/defimath-lib/contracts/`, which collides with the leading `contracts/` segment in the import path.
 
-Either way, your project must target **Solidity `^0.8.31`** and **`evmVersion: "osaka"`** (Fusaka). The library uses the `clz` Yul builtin (added in Solidity 0.8.31) which emits the `CLZ` opcode introduced in Osaka — both the compiler version and EVM target are hard requirements.
+Either way, your project must target **Solidity `>=0.8.31 <0.10.0`** — any 0.8.31+ or 0.9.x compiler — and **`evmVersion: "osaka"`** (Fusaka). The library uses the `clz` Yul builtin (added in Solidity 0.8.31) which emits the `CLZ` opcode introduced in Osaka — both the compiler version and EVM target are hard requirements.
 
 ## Usage
 
 ```solidity
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.31;
+pragma solidity >=0.8.31 <0.10.0;
 
 import "defimath-lib/contracts/derivatives/BlackScholes.sol";
 
@@ -190,10 +190,10 @@ All values use 18-decimal fixed-point (`1e18 = 1.0`). Time is in seconds. See mo
 
 Two independent layers:
 
-- **Hardhat** — 755 tests validating against external JavaScript references (`Math`, `math-erf`, `black-scholes`, `greeks`, `simple-statistics`) at concrete points across the operational domain, plus strict-equality gas-regression assertions on every performance test.
-- **Foundry** — 114 mathematical properties × 32,000 random runs each = **3,648,000 random executions per CI run**. Validates the algebraic structure (round-trips, monotonicity, identities, output bounds, symmetries) with automatic counterexample shrinking.
+- **Hardhat** — 759 tests validating against external JavaScript references (`Math`, `math-erf`, `black-scholes`, `greeks`, `simple-statistics`) at concrete points across the operational domain, plus strict-equality gas-regression assertions on every performance test.
+- **Foundry** — 116 mathematical properties × 32,000 random runs each = **3,712,000 random executions per CI run**. Validates the algebraic structure (round-trips, monotonicity, identities, output bounds, symmetries) with automatic counterexample shrinking.
 
-869 total tests. Run with `npm test`. Sources live at [`test/hardhat/`](test/hardhat/) and [`test/foundry/`](test/foundry/). Per-module test breakdowns on the [Documentation page](https://defimath.com/docs/#testing).
+875 total tests. Run with `npm test`. Sources live at [`test/hardhat/`](test/hardhat/) and [`test/foundry/`](test/foundry/). Per-module test breakdowns on the [Documentation page](https://defimath.com/docs/#testing).
 
 ## Precision
 
